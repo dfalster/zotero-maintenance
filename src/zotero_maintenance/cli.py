@@ -14,6 +14,9 @@ COMMANDS = {
     "whoami": "Show which Zotero account the API key belongs to and what it may do",
     "audit": "Read-only report: collection tree, empty collections, items in several collections",
     "find-dois": "Find missing DOIs on CrossRef and add confident matches",
+    "pin-citekeys": "Pin citation keys from .bib files into Extra so Better BibTeX keeps them",
+    "backup": "Save a JSON export of the whole library (metadata only)",
+    "fill-dates": "Fill empty publication dates from CrossRef (by DOI, else a confident title match)",
     "fill-abstracts": "Fill empty abstracts from OpenAlex (then CrossRef), by DOI",
     "fill-metadata": "Fill missing volume/issue/pages from CrossRef, by DOI",
     "snapshots": "List web-page snapshots and optionally delete them",
@@ -51,11 +54,17 @@ def build_parser() -> argparse.ArgumentParser:
         "-q", "--quiet", action="store_true", help="only write the report file"
     )
 
-    for name in ("find-dois", "fill-metadata", "fill-abstracts"):
+    for name in ("find-dois", "fill-metadata", "fill-abstracts", "fill-dates"):
         cmd[name].add_argument(
             "--email", help="contact email for CrossRef's polite pool (default: from config)"
         )
         cmd[name].add_argument("--limit", type=int, help="only look up the first N items")
+    cmd["pin-citekeys"].add_argument(
+        "bib", nargs="+", type=Path, help=".bib file(s) whose keys should be pinned"
+    )
+    cmd["fill-dates"].add_argument(
+        "--doi-only", action="store_true", help="do not search by title when there is no DOI"
+    )
     cmd["fill-abstracts"].add_argument(
         "--no-crossref", action="store_true", help="use OpenAlex only (faster)"
     )

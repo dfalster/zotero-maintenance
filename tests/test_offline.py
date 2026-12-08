@@ -100,5 +100,34 @@ def test_delete_tags_requires_a_target(capsys):
 def test_every_command_parses():
     p = cli.build_parser()
     for name in cli.COMMANDS:
-        extra = {"check-refs": ["x.csv"], "add-items": ["x.json"]}.get(name, [])
+        extra = {"check-refs": ["x.csv"], "add-items": ["x.json"], "pin-citekeys": ["x.bib"]}.get(
+            name, []
+        )
         assert p.parse_args([name, *extra]).command == name
+
+
+def test_bibtex_reader_and_key_pinning(tmp_path):
+    from zotero_maintenance.bibtex import read_bib
+    from zotero_maintenance.commands.fill_dates import crossref_date
+    from zotero_maintenance.commands.pin_citekeys import pinned, with_key
+
+    bib = tmp_path / "x.bib"
+    bib.write_text(
+        "@article{Falster-2016a,\n  title = {A {BAAD} \n   database},\n  year = {2016},\n"
+        '  doi = "10.1/ABC",\n  author = {Falster, Daniel and Others}\n}\n'
+        "@comment{ignored}\n@book{Mundlak-1978, title={On pooling}, year=1978}\n"
+    )
+    a, b = read_bib(bib)
+    assert (
+        a["key"] == "Falster-2016a" and a["title"] == "A BAAD database" and a["doi"] == "10.1/ABC"
+    )
+    assert b["key"] == "Mundlak-1978" and b["year"] == "1978"
+
+    assert pinned("foo\nCitation Key: Abc-2001\nbar") == "Abc-2001"
+    assert with_key("", "K-1") == "Citation Key: K-1"
+    assert with_key("note", "K-1") == "Citation Key: K-1\nnote"
+    assert with_key("x\nCitation Key: Old-1\ny", "New-2") == "x\nCitation Key: New-2\ny"
+
+    assert crossref_date({"published": {"date-parts": [[2018, 11, 2]]}}) == "2018-11-02"
+    assert crossref_date({"issued": {"date-parts": [[2018]]}}) == "2018"
+    assert crossref_date({"issued": {"date-parts": [[None]]}}) == ""

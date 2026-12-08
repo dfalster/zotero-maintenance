@@ -39,6 +39,9 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `audit` | Collection tree with item counts, empty collections, unfiled items, and the most common combinations of collections that share items | no |
 | `find-dois` | Searches CrossRef for items with no DOI and adds the confident matches | DOI field |
 | `fill-metadata` | Fills missing volume, issue and pages from CrossRef for items that have a DOI | those fields only |
+| `pin-citekeys` | Pins citation keys from `.bib` files onto matching items (as `Citation Key:` in Extra) so Better BibTeX keeps them | Extra field |
+| `backup` | Saves a JSON export of the whole library, metadata only | no |
+| `fill-dates` | Fills empty publication dates from CrossRef, by DOI or by a confident title match | date field only |
 | `fill-abstracts` | Fills empty abstracts from OpenAlex, then CrossRef, for items that have a DOI | abstract field only |
 | `snapshots` | Lists web-page snapshots and can delete them, either all or only those whose parent also has a PDF | deletes attachments |
 | `delete-tags` | Deletes the tags you name (`--tag`), tags matching a glob (`--pattern`), or every tag (`--all`) | removes tags |
