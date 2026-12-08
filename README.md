@@ -25,9 +25,11 @@ No credentials are stored in this repository, and `.gitignore` blocks the usual 
 api_key = "your-zotero-api-key"
 user_id = 1234567                # optional; looked up from the key when absent
 email   = "you@example.org"      # optional; sent to CrossRef to join its polite pool
+elsevier_api_key = "..."         # optional; lets fill-abstracts ask ScienceDirect and Scopus
+bibs = ["~/path/to/refs.bib"]    # optional; local .bib files whose citation keys stay in sync
 ```
 
-Create the key at <https://www.zotero.org/settings/keys> with read and write access to your personal library, and keep the file private with `chmod 600`. The equivalent environment variables are `ZOTERO_API_KEY`, `ZOTERO_USER_ID` and `ZOTERO_EMAIL`. Run `uv run zotmaint whoami` to check that the key works and to see what it is allowed to do.
+Create the key at <https://www.zotero.org/settings/keys> with read and write access to your personal library, and keep the file private with `chmod 600`. The equivalent environment variables are `ZOTERO_API_KEY`, `ZOTERO_USER_ID`, `ZOTERO_EMAIL`, `ELSEVIER_API_KEY` and `ZOTERO_BIBS` (a colon-separated list). A scheduled job does not see your shell environment, so put anything it needs in the config file. Run `uv run zotmaint whoami` to check that the key works and to see what it is allowed to do.
 
 ## Commands
 
@@ -40,10 +42,13 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `find-dois` | Searches CrossRef for items with no DOI and adds the confident matches | DOI field |
 | `fill-metadata` | Fills missing volume, issue and pages from CrossRef for items that have a DOI | those fields only |
 | `pin-citekeys` | Pins citation keys from `.bib` files onto matching items (as `Citation Key:` in Extra) so Better BibTeX keeps them | Extra field |
+| `sync-citekeys` | Checks that the keys in your local `.bib` files match the keys pinned in Zotero, and lists the renames needed | no |
+| `routine` | Runs a backup, then only the steps that add data, then reports; this is what the schedule runs | adds data |
+| `schedule` | Installs, removes or checks a weekly macOS job that runs `routine` | a launchd job |
 | `backup` | Saves a JSON export of the whole library, metadata only | no |
 | `fix-title-case` | Converts ALL-CAPS titles to sentence case, keeping known acronyms | title field only |
 | `fill-dates` | Fills empty publication dates from CrossRef, by DOI or by a confident title match | date field only |
-| `fill-abstracts` | Fills empty abstracts from OpenAlex, then CrossRef, for items that have a DOI | abstract field only |
+| `fill-abstracts` | Fills empty abstracts for items that have a DOI, trying OpenAlex, then CrossRef, then (with a key) ScienceDirect and Scopus; can mark items that no source covers as "No abstract" | abstract field only |
 | `snapshots` | Lists web-page snapshots and can delete them, either all or only those whose parent also has a PDF | deletes attachments |
 | `delete-tags` | Deletes the tags you name (`--tag`), tags matching a glob (`--pattern`), or every tag (`--all`) | removes tags |
 | `check-refs` | Checks a CSV of references against the library and can file the matches in a collection | collections |
@@ -57,6 +62,38 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 uv run zotmaint find-dois --limit 50 --dry-run   # try it on a few items first
 uv run zotmaint find-dois
 ```
+
+### Abstracts
+
+`fill-abstracts` looks up each empty abstract by DOI. OpenAlex goes first, in batches of 50, with the text rebuilt from its inverted index. CrossRef is tried next, and then Elsevier when `elsevier_api_key` is set: ScienceDirect for Elsevier-published DOIs and Scopus for the rest. Elsevier withdrew its abstracts from OpenAlex and CrossRef, so it is the only route for many of those papers. Its entitlement comes from your institution's network, so run that step on campus or over the VPN. An authorisation failure or a quota stop ends the Elsevier step without writing anything for the papers it did not reach.
+
+OpenAlex sometimes holds a wrong abstract against a DOI, so an abstract that shares no content word with the item's title is held back and listed in the CSV with status `check`. With `--mark-none` an item that every source has genuinely failed to cover gets the abstract "No abstract", which stops later runs from searching for it again. The marker is only written when OpenAlex, CrossRef and Elsevier were all searched, so a missing key never hides an item. Use `--recheck-none` to search the marked items again, for example after adding a new source. Items without a DOI cannot be looked up and stay unmarked.
+
+### Citation keys
+
+Better BibTeX keeps its generated keys in its own database, so they differ between machines unless they are pinned, and pinning means writing `Citation Key: Falster-2018a` into the item's Extra field. `pin-citekeys` does that from your `.bib` files: it matches each entry to a library item by DOI, or by a near-identical title with a year within one, and pins the key. It never replaces a key that is already pinned unless you pass `--overwrite`, because Zotero is treated as the source of truth, and a key already used by another item is skipped. `sync-citekeys` is the read-only check that follows. It reports entries not yet pinned, entries missing from Zotero, and keys that differ, and it prints the renames to make in the `.bib` file. It exits with status 1 when anything is out of sync.
+
+```bash
+uv run zotmaint pin-citekeys --dry-run path/to/refs.bib
+uv run zotmaint sync-citekeys            # uses `bibs` from the config file
+```
+
+### Dates and titles
+
+`fill-dates` fills an empty date from CrossRef, by DOI or else by a title search whose title and first author both agree. `fix-title-case` converts titles written entirely in capitals to sentence case. It keeps a list of acronyms and restores proper nouns, Latin family names and the taxon after "genus" or "section", but it cannot recognise a species name that appears only in capitals, so read the CSV, and use `--only-key` to fix one item.
+
+### Running it weekly
+
+`routine` is the unattended sequence: a backup, then `fill-dates`, `fill-metadata`, `fill-abstracts` with the marker, `pin-citekeys`, a `find-dois` report, `sync-citekeys` and an audit. It only adds data. It never deletes anything or overwrites a field that has a value, and it only reports DOI matches, because a wrong DOI is harder to spot than a blank one. Each step's full output goes to a timestamped log in the output folder, the terminal gets one line per step, and the four newest backups are kept. `snapshots`, `delete-tags` and `fix-title-case` are left out because they need a human decision.
+
+```bash
+uv run zotmaint routine --dry-run             # try it first
+uv run zotmaint schedule install --weekday 5 --hour 7     # Fridays at 07:00
+uv run zotmaint schedule status
+uv run zotmaint schedule remove
+```
+
+The job is a macOS launchd agent, so a Mac that is asleep at the set time runs it on wake. The command works through the Zotero web service, so the desktop app does not need to be running, although it only picks up the changes when it next syncs.
 
 ### Checking a reference list
 
@@ -88,4 +125,4 @@ The live test creates a collection and an item whose names start with `zotmaint-
 
 ## History
 
-These began as separate scripts written with Claude in early 2026 and were rebuilt as a package in December 2026. The rebuild moved credentials out of the code and added a shared API client with retries, back-off and batched writes. It also fixed the detection of edit conflicts (Zotero reports them as HTTP 412, which the scripts did not catch) and the DOI check in the reference lookup, which had never matched because Zotero's search does not cover the DOI field. Finally, `delete-tags`, which used to remove every tag in the library, now deletes only the tags you name unless you pass `--all`.
+These began as nine standalone scripts written with Claude in early 2026 and were rebuilt as one package in December 2026. The rebuild moved credentials out of the code and added a shared API client with retries, back-off and batched writes. It also fixed the detection of edit conflicts (Zotero reports them as HTTP 412, which the scripts did not catch) and the DOI check in the reference lookup, which had never matched because Zotero's search does not cover the DOI field. `delete-tags`, which used to remove every tag in the library, now deletes only the tags you name unless you pass `--all`. The commands that tagged PDFs for ZotMoov and cleaned its leftover folders were removed when PDFs went back to being stored files synced over WebDAV.
