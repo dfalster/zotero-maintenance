@@ -10,6 +10,36 @@ from pathlib import Path
 from . import __version__
 from .config import ConfigError, config_path, load_config
 
+
+def _int(text: str, *, low: int, high: int | None = None, phrase: str) -> int:
+    """Shared ``type=`` for integer options that have a real range.
+
+    argparse only stores what it is given, so an out-of-range value used to reach the commands
+    unchanged: ``--limit 0`` made ``if args.limit`` false (the whole library was processed while
+    the user asked for none), ``--limit -3`` sliced from the wrong end, and ``schedule install
+    --weekday 7`` wrote a launchd job that never fires.
+    """
+    try:
+        n = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{phrase}; got {text!r}") from None
+    if n < low or (high is not None and n > high):
+        raise argparse.ArgumentTypeError(f"{phrase}; got {n}")
+    return n
+
+
+def positive_int(text: str) -> int:
+    return _int(text, low=1, phrase="must be a whole number of 1 or more")
+
+
+def weekday(text: str) -> int:
+    return _int(text, low=0, high=6, phrase="must be 0 (Sunday) to 6 (Saturday)")
+
+
+def hour(text: str) -> int:
+    return _int(text, low=0, high=23, phrase="must be an hour from 0 to 23")
+
+
 COMMANDS = {
     "whoami": "Show which Zotero account the API key belongs to and what it may do",
     "audit": "Read-only report: collection tree, empty collections, items in several collections",
@@ -63,7 +93,11 @@ def build_parser() -> argparse.ArgumentParser:
         cmd[name].add_argument(
             "--email", help="contact email for CrossRef's polite pool (default: from config)"
         )
-        cmd[name].add_argument("--limit", type=int, help="only look up the first N items")
+        cmd[name].add_argument(
+            "--limit",
+            type=positive_int,
+            help="only look up the first N items (N must be 1 or more)",
+        )
     cmd["pin-citekeys"].add_argument(
         "bib", nargs="+", type=Path, help=".bib file(s) whose keys should be pinned"
     )
@@ -75,8 +109,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sc = cmd["schedule"]
     sc.add_argument("action", choices=["install", "remove", "status"])
-    sc.add_argument("--weekday", type=int, default=0, help="0 = Sunday (default) ... 6 = Saturday")
-    sc.add_argument("--hour", type=int, default=7, help="hour of the day, 0-23 (default 7)")
+    sc.add_argument(
+        "--weekday", type=weekday, default=0, help="0 = Sunday (default) ... 6 = Saturday"
+    )
+    sc.add_argument("--hour", type=hour, default=7, help="hour of the day, 0-23 (default 7)")
     cmd["attach-pdfs"].add_argument("folder", type=Path, help="folder of PDFs")
     cmd["attach-pdfs"].add_argument(
         "--apply",
