@@ -1,5 +1,7 @@
 # zotero-maintenance
 
+> **A personal tool, shared as is.** This is open for you to read, copy and try, but there is no support: issues are switched off, and I cannot promise fixes or answers. It writes to your Zotero library, so take a backup first (`zotmaint backup`) and use `--dry-run` before anything that changes data. The software is provided without warranty of any kind (see the MIT licence), and I am not responsible for lost or altered data. It is not affiliated with or endorsed by Zotero, Elsevier, CrossRef or OpenAlex, whose services it calls under their own terms.
+
 Command-line tools for auditing and batch-editing a Zotero library through the [Zotero Web API](https://www.zotero.org/support/dev/web_api/v3/start), with [CrossRef](https://api.crossref.org) used to look up DOIs and missing bibliographic fields. They cover jobs the Zotero desktop app and its plugins do not do well in bulk: reporting on a large collection tree, finding DOIs, filling in volume, issue and pages, tidying attachments and tags, and checking a reference list against the library.
 
 Every command that writes to the library first shows what it will change, saves the full list to a CSV, and then asks you to type a confirmation phrase. Each also accepts `--dry-run`, which stops after the report. Writes are sent 50 objects at a time with Zotero's version checks, so an item changed elsewhere since it was read is reported as a conflict rather than overwritten. Even so, back up the library before running anything that writes to it.
