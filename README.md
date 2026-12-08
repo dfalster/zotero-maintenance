@@ -39,6 +39,7 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `audit` | Collection tree with item counts, empty collections, unfiled items, and the most common combinations of collections that share items | no |
 | `find-dois` | Searches CrossRef for items with no DOI and adds the confident matches | DOI field |
 | `fill-metadata` | Fills missing volume, issue and pages from CrossRef for items that have a DOI | those fields only |
+| `fill-abstracts` | Fills empty abstracts from OpenAlex, then CrossRef, for items that have a DOI | abstract field only |
 | `snapshots` | Lists web-page snapshots and can delete them, either all or only those whose parent also has a PDF | deletes attachments |
 | `delete-tags` | Deletes the tags you name (`--tag`), tags matching a glob (`--pattern`), or every tag (`--all`) | removes tags |
 | `check-refs` | Checks a CSV of references against the library and can file the matches in a collection | collections |
