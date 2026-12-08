@@ -53,6 +53,15 @@ def steps(args, bibs, email):
     yield "audit", audit, Namespace(**common, quiet=True)
 
 
+KEEP_BACKUPS = 4
+
+
+def prune_backups(out_dir) -> None:
+    """Keep the newest few JSON exports; a weekly 36 MB file would otherwise pile up."""
+    for old in sorted(out_dir.glob("zotero-api-export_*.json"))[:-KEEP_BACKUPS]:
+        old.unlink()
+
+
 def run(zot: Zotero, args) -> int:
     log = output_path(args.out_dir, "routine", ".log")
     problems = 0
@@ -73,5 +82,7 @@ def run(zot: Zotero, args) -> int:
             failed = code > 1 or (code == 1 and name != "sync-citekeys")
             problems += failed
             print(f"{'FAIL' if failed else 'ok  '} {name}: {note[:150]}")
+    if not args.dry_run:
+        prune_backups(args.out_dir)
     print(f"\nLog: {log}")
     return 1 if problems else 0
