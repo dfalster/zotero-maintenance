@@ -16,6 +16,10 @@ COMMANDS = {
     "find-dois": "Find missing DOIs on CrossRef and add confident matches",
     "pin-citekeys": "Pin citation keys from .bib files into Extra so Better BibTeX keeps them",
     "backup": "Save a JSON export of the whole library (metadata only)",
+    "sync-citekeys": "Check that keys in local .bib files match the keys pinned in Zotero",
+    "routine": "Backup, then the steps that only add data, then reports (what the schedule runs)",
+    "schedule": "Install, remove or check a weekly macOS job that runs the routine",
+    "fix-title-case": "Convert ALL-CAPS titles to sentence case",
     "fill-dates": "Fill empty publication dates from CrossRef (by DOI, else a confident title match)",
     "fill-abstracts": "Fill empty abstracts from OpenAlex (then CrossRef), by DOI",
     "fill-metadata": "Fill missing volume/issue/pages from CrossRef, by DOI",
@@ -62,6 +66,17 @@ def build_parser() -> argparse.ArgumentParser:
     cmd["pin-citekeys"].add_argument(
         "bib", nargs="+", type=Path, help=".bib file(s) whose keys should be pinned"
     )
+    cmd["pin-citekeys"].add_argument(
+        "--overwrite", action="store_true", help="replace keys already pinned to something else"
+    )
+    cmd["sync-citekeys"].add_argument(
+        "bib", nargs="*", type=Path, help=".bib file(s); default: `bibs` from the config file"
+    )
+    sc = cmd["schedule"]
+    sc.add_argument("action", choices=["install", "remove", "status"])
+    sc.add_argument("--weekday", type=int, default=0, help="0 = Sunday (default) ... 6 = Saturday")
+    sc.add_argument("--hour", type=int, default=7, help="hour of the day, 0-23 (default 7)")
+    cmd["fix-title-case"].add_argument("--only-key", help="fix just this Zotero item key")
     cmd["fill-dates"].add_argument(
         "--doi-only", action="store_true", help="do not search by title when there is no DOI"
     )
@@ -108,8 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as e:
         print(e, file=sys.stderr)
         return 2
-    if hasattr(args, "email") and not args.email:
+    if getattr(args, "email", "x") is None or args.command in ("routine",):
         args.email = config.email
+    args.config_bibs = list(config.bibs)
 
     from .client import Zotero
 
@@ -122,6 +138,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Access:  {info.get('access')}")
         print(f"Config:  {config_path()}")
         return 0
+
+    if args.command == "schedule":
+        from .commands import schedule
+
+        return schedule.run(None, args)
 
     module = importlib.import_module(f".commands.{args.command.replace('-', '_')}", __package__)
     try:

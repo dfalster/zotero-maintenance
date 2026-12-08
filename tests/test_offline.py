@@ -100,9 +100,12 @@ def test_delete_tags_requires_a_target(capsys):
 def test_every_command_parses():
     p = cli.build_parser()
     for name in cli.COMMANDS:
-        extra = {"check-refs": ["x.csv"], "add-items": ["x.json"], "pin-citekeys": ["x.bib"]}.get(
-            name, []
-        )
+        extra = {
+            "check-refs": ["x.csv"],
+            "add-items": ["x.json"],
+            "pin-citekeys": ["x.bib"],
+            "schedule": ["status"],
+        }.get(name, [])
         assert p.parse_args([name, *extra]).command == name
 
 

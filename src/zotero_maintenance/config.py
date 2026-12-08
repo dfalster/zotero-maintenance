@@ -8,6 +8,8 @@ Nothing secret lives in this repository. Values are read, in order of precedence
 
 ``user_id`` is optional: when it is missing it is looked up from the API key.
 ``email`` is optional and only used to join CrossRef's polite pool.
+``bibs`` is an optional list of local ``.bib`` files whose citation keys are kept in sync with
+Zotero (``ZOTERO_BIBS`` holds a colon-separated list).
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ class Config:
     api_key: str
     user_id: int | None = None
     email: str | None = None
+    bibs: tuple[Path, ...] = ()
 
     def __repr__(self) -> str:  # never print the key
         return f"Config(api_key='***', user_id={self.user_id!r}, email={self.email!r})"
@@ -67,7 +70,10 @@ def load_config() -> Config:
             f'{path} containing\n\n    api_key = "..."\n    email = "you@example.org"\n\n'
             "Make a key at https://www.zotero.org/settings/keys (library read/write)."
         )
+    env_bibs = [b for b in os.environ.get("ZOTERO_BIBS", "").split(":") if b]
+    bibs = env_bibs or list(file_values.get("bibs", []))
     return Config(
+        bibs=tuple(Path(b).expanduser() for b in bibs),
         api_key=str(api_key).strip(),
         user_id=int(user_id) if user_id else None,
         email=str(email).strip() if email else None,

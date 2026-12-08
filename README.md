@@ -41,6 +41,7 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `fill-metadata` | Fills missing volume, issue and pages from CrossRef for items that have a DOI | those fields only |
 | `pin-citekeys` | Pins citation keys from `.bib` files onto matching items (as `Citation Key:` in Extra) so Better BibTeX keeps them | Extra field |
 | `backup` | Saves a JSON export of the whole library, metadata only | no |
+| `fix-title-case` | Converts ALL-CAPS titles to sentence case, keeping known acronyms | title field only |
 | `fill-dates` | Fills empty publication dates from CrossRef, by DOI or by a confident title match | date field only |
 | `fill-abstracts` | Fills empty abstracts from OpenAlex, then CrossRef, for items that have a DOI | abstract field only |
 | `snapshots` | Lists web-page snapshots and can delete them, either all or only those whose parent also has a PDF | deletes attachments |
