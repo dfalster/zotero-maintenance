@@ -40,7 +40,7 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | Command | What it does | Writes? |
 |---|---|---|
 | `whoami` | Shows the account the API key belongs to and its permissions | no |
-| `audit` | Collection tree with item counts, empty collections, unfiled items, and the most common combinations of collections that share items | no |
+| `audit` | Collection tree with item counts, empty collections, unfiled items, probable duplicates, and the most common combinations of collections that share items | no |
 | `find-dois` | Searches CrossRef for items with no DOI and adds the confident matches | DOI field |
 | `fill-metadata` | Fills missing volume, issue and pages from CrossRef for items that have a DOI | those fields only |
 | `pin-citekeys` | Pins citation keys from `.bib` files onto matching items (as `Citation Key:` in Extra) so Better BibTeX keeps them | Extra field |
@@ -56,6 +56,10 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `delete-tags` | Deletes the tags you name (`--tag`), tags matching a glob (`--pattern`), or every tag (`--all`) | removes tags |
 | `check-refs` | Checks a CSV of references against the library and can file the matches in a collection | collections |
 | `add-items` | Creates items from a JSON file of Zotero records, skipping any already in the library | new items |
+
+### Duplicates in the audit
+
+`audit` also lists probable duplicates among the top-level items: two records that carry the same DOI, or that share a normalised title *and* the same year. The DOI test is certain; the title test is a hint, because reprints, corrections and chapters of a book reuse a title legitimately, so a different year keeps them apart. Each item appears in one group only, DOI matches first, and the same rows are written to a CSV beside the report. Nothing is merged or deleted: Zotero's own duplicate check (right-click ▸ Merge Items) is the place to act on them.
 
 ### Finding DOIs
 
