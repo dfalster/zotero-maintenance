@@ -52,9 +52,12 @@ def plausible(title: str, abstract: str) -> bool:
 
 
 def openalex_abstracts(dois: list[str], email: str | None) -> dict[str, str]:
+    """Abstracts by DOI, 50 per request. A DOI containing a character the filter syntax treats
+    as a separator makes a whole batch fail with a 400, so such a batch is redone one by one."""
     out: dict[str, str] = {}
     http = requests.Session()
-    for batch in chunks(dois, 50):
+
+    def fetch(batch: list[str]) -> requests.Response:
         params = {
             "filter": "doi:" + "|".join(batch),
             "select": "doi,abstract_inverted_index",
@@ -62,9 +65,20 @@ def openalex_abstracts(dois: list[str], email: str | None) -> dict[str, str]:
         }
         if email:
             params["mailto"] = email
-        r = http.get(OPENALEX, params=params, timeout=30)
-        r.raise_for_status()
-        for w in r.json().get("results", []):
+        return http.get(OPENALEX, params=params, timeout=30)
+
+    for batch in chunks(dois, 50):
+        r = fetch(batch)
+        if r.status_code == 400:
+            results = []
+            for d in batch:
+                one = fetch([d])
+                if one.ok:
+                    results.extend(one.json().get("results", []))
+        else:
+            r.raise_for_status()
+            results = r.json().get("results", [])
+        for w in results:
             doi = (w.get("doi") or "").removeprefix("https://doi.org/").lower()
             if text := tidy(rebuild(w.get("abstract_inverted_index"))):
                 out[doi] = text
