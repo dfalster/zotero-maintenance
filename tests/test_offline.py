@@ -105,6 +105,7 @@ def test_every_command_parses():
             "add-items": ["x.json"],
             "pin-citekeys": ["x.bib"],
             "schedule": ["status"],
+            "attach-pdfs": ["x"],
         }.get(name, [])
         assert p.parse_args([name, *extra]).command == name
 
