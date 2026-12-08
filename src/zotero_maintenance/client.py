@@ -18,6 +18,8 @@ API = "https://api.zotero.org"
 WRITE_BATCH = 50  # Zotero accepts at most 50 objects / keys per write request
 PAGE = 100  # and returns at most 100 per page
 PARALLEL = 4  # pages fetched at once; Zotero rate-limits heavier use with 429 + Retry-After
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "DELETE"})  # safe to replay after an error
+RETRIES = 5
 
 
 def _session(headers: dict[str, str]) -> requests.Session:
@@ -27,7 +29,11 @@ def _session(headers: dict[str, str]) -> requests.Session:
         total=5,
         backoff_factor=1.0,
         status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=None,  # retry writes too: they are guarded by version preconditions
+        # Only methods that can be replayed: creating items is a POST, and a 500 that arrives
+        # after Zotero has committed the batch would turn one retry into a second copy of every
+        # item in it. Writes wait out a 429 in ``_request`` instead, since a refused request
+        # changed nothing.
+        allowed_methods=SAFE_METHODS,
         respect_retry_after_header=True,
     )
     s.mount("https://", HTTPAdapter(max_retries=retry, pool_maxsize=PARALLEL))
@@ -41,6 +47,15 @@ def chunks(seq: list, n: int) -> Iterator[list]:
 
 class VersionConflict(RuntimeError):
     """The library or item changed since it was read (HTTP 412)."""
+
+
+def _retry_after(header: str | None, attempt: int) -> float:
+    """Seconds to wait before resending: Zotero's ``Retry-After`` when it is a number, else a
+    doubling back-off, capped at a minute either way."""
+    try:
+        return max(0.0, min(float(header), 60.0)) if header else min(2.0**attempt, 60.0)
+    except ValueError:  # an HTTP-date: the API does not send one, but a proxy might
+        return min(2.0**attempt, 60.0)
 
 
 @dataclass
@@ -101,7 +116,16 @@ class Zotero:
     # -- low level ------------------------------------------------------------------------
 
     def _request(self, method: str, url: str, **kw) -> requests.Response:
-        r = self.http.request(method, url, timeout=self.timeout, **kw)
+        attempt = 0
+        while True:
+            r = self.http.request(method, url, timeout=self.timeout, **kw)
+            # Reads and DELETEs are retried by urllib3. A POST is not replayable, so a 5xx is
+            # reported to the caller; 429 means the request was refused before anything was
+            # done, which is the one case where waiting and sending it again is safe.
+            if r.status_code != 429 or method in SAFE_METHODS or attempt >= RETRIES:
+                break
+            time.sleep(_retry_after(r.headers.get("Retry-After"), attempt))
+            attempt += 1
         # Zotero asks clients to pause via Backoff (seconds) on otherwise successful responses
         if backoff := r.headers.get("Backoff"):
             time.sleep(float(backoff))
