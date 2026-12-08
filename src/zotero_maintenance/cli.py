@@ -79,6 +79,11 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--hour", type=int, default=7, help="hour of the day, 0-23 (default 7)")
     cmd["attach-pdfs"].add_argument("folder", type=Path, help="folder of PDFs")
     cmd["attach-pdfs"].add_argument(
+        "--apply",
+        action="store_true",
+        help="attach through Zotero's local API (Zotero 10+, app running) instead of a script",
+    )
+    cmd["attach-pdfs"].add_argument(
         "--force", action="store_true", help="also attach to items that already have a PDF"
     )
     cmd["fix-title-case"].add_argument("--only-key", help="fix just this Zotero item key")

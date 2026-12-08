@@ -177,6 +177,31 @@ def run(zot: Zotero, args) -> int:
     if not pairs:
         return 0
 
+    if args.apply and not args.dry_run:
+        from ..local import LocalError, LocalZotero
+        from ..util import confirm
+
+        print(f"\nAbout to attach {len(pairs)} PDFs through the Zotero desktop app.")
+        if not confirm("attach pdfs", args.yes):
+            return 1
+        try:
+            local = LocalZotero()
+        except LocalError as e:
+            print(e)
+            return 2
+        done = failed = 0
+        for key, path in pairs:
+            try:
+                att = local.attach_pdf(key, path)
+                print(f"  + {path.name} -> {key} (attachment {att})")
+                done += 1
+            except LocalError as e:
+                print(f"  ✗ {path.name}: {e}")
+                failed += 1
+        print(f"\nAttached: {done}  Failed: {failed}")
+        print("Zotero syncs the new files on its own schedule (WebDAV, if that is set up).")
+        return 1 if failed else 0
+
     js = snippet(pairs)
     js_path = output_path(args.out_dir, "attach_pdfs", ".js")
     js_path.write_text(js, encoding="utf-8")
@@ -186,4 +211,5 @@ def run(zot: Zotero, args) -> int:
     else:
         print(f"\nSnippet for {len(pairs)} PDFs saved to {js_path}.")
     print("In Zotero: Tools > Developer > Run JavaScript, paste, and click Run.")
+    print("Or run again with --apply to attach them through the desktop app directly.")
     return 0

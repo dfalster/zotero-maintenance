@@ -47,7 +47,7 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `sync-citekeys` | Checks that the keys in your local `.bib` files match the keys pinned in Zotero, and lists the renames needed | no |
 | `routine` | Runs a backup, then only the steps that add data, then reports; this is what the schedule runs | adds data |
 | `schedule` | Installs, removes or checks a weekly macOS job that runs `routine` | a launchd job |
-| `attach-pdfs` | Matches a folder of PDFs to existing items by DOI, ISBN or title, and makes a script that attaches them | no (writes a script) |
+| `attach-pdfs` | Matches a folder of PDFs to existing items by DOI, ISBN or title, and attaches them through the desktop app (`--apply`) or writes a script to paste into Zotero | new attachments |
 | `backup` | Saves a JSON export of the whole library, metadata only | no |
 | `fix-title-case` | Converts ALL-CAPS titles to sentence case, keeping known acronyms | title field only |
 | `fill-dates` | Fills empty publication dates from CrossRef, by DOI or by a confident title match | date field only |
@@ -97,6 +97,17 @@ uv run zotmaint schedule remove
 ```
 
 The job is a macOS launchd agent, so a Mac that is asleep at the set time runs it on wake. The command works through the Zotero web service, so the desktop app does not need to be running, although it only picks up the changes when it next syncs.
+
+### Attaching PDFs to existing items
+
+`attach-pdfs FOLDER` identifies each PDF from its content, not its file name: a DOI in the first pages, an ISBN in the text or the file name, the PDF's own title, or a library title found on the first page. It lists what it matched, skips items that already have a PDF (unless you pass `--force`), and flags anything ambiguous or unmatched. It needs `pdftotext` and `pdfinfo` (`brew install poppler`).
+
+With `--apply` it attaches the files through the Zotero desktop app's local API (Zotero 10 or later, with the app running), and this matters if you sync files over WebDAV: the web API would upload to zotero.org storage, which a WebDAV setup never reads, whereas the desktop app stores each file and syncs it like any other attachment. The first time, Zotero asks you to approve a key; it is saved in `~/.config/zotero-maintenance/local_api_key` with mode 600. Without `--apply` the command writes a short script for Zotero's Tools ▸ Developer ▸ Run JavaScript window instead, which works on earlier versions.
+
+```bash
+uv run zotmaint attach-pdfs ~/Downloads/pdfs              # report, and a script on the clipboard
+uv run zotmaint attach-pdfs ~/Downloads/pdfs --apply      # attach directly
+```
 
 ### Checking a reference list
 
