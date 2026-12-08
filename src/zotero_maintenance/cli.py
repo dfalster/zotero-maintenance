@@ -81,6 +81,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--doi-only", action="store_true", help="do not search by title when there is no DOI"
     )
     cmd["fill-abstracts"].add_argument(
+        "--mark-none",
+        action="store_true",
+        help="write 'No abstract' where every source has none, so it is not searched again",
+    )
+    cmd["fill-abstracts"].add_argument(
+        "--recheck-none", action="store_true", help="search items marked 'No abstract' again"
+    )
+    cmd["fill-abstracts"].add_argument(
+        "--no-elsevier", action="store_true", help="skip ScienceDirect and Scopus"
+    )
+    cmd["fill-abstracts"].add_argument(
         "--no-crossref", action="store_true", help="use OpenAlex only (faster)"
     )
     cmd["find-dois"].add_argument(
@@ -126,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(args, "email", "x") is None or args.command in ("routine",):
         args.email = config.email
     args.config_bibs = list(config.bibs)
+    args.elsevier_key = config.elsevier_api_key
 
     from .client import Zotero
 

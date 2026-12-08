@@ -8,6 +8,7 @@ stripped to plain text. Only items whose abstract is empty are touched.
 from __future__ import annotations
 
 import re
+import time
 
 import requests
 
@@ -85,6 +86,50 @@ def openalex_abstracts(dois: list[str], email: str | None) -> dict[str, str]:
     return out
 
 
+SENTINEL = (
+    "No abstract"  # written when every source has been tried, so the item is not searched again
+)
+ELSEVIER_PREFIXES = ("10.1016/", "10.1006/", "10.1053/")
+TRAILING_COPYRIGHT = re.compile(
+    r"\s*(©|\(c\)|copyright)[^.]*(elsevier|ltd|inc|b\.v\.)[^.]*\.?\s*$", re.IGNORECASE
+)
+
+
+def _els_get(url: str, params: dict, key: str, http: requests.Session) -> dict:
+    r = http.get(
+        url,
+        params=params,
+        headers={"X-ELS-APIKey": key, "Accept": "application/json"},
+        timeout=30,
+    )
+    time.sleep(0.15)  # stay under the 9 requests/second limit
+    if r.status_code == 429:
+        raise RuntimeError("Elsevier quota exhausted")
+    if r.status_code == 401:  # bad key, or the request is not coming from a subscribed network
+        raise RuntimeError("Elsevier refused the key (401); are you on campus or the VPN?")
+    return r.json() if r.ok else {}
+
+
+def elsevier_abstract(doi: str, key: str, http: requests.Session) -> str:
+    """ScienceDirect for Elsevier-published DOIs, with Scopus as a second try; Scopus alone for
+    other publishers. Returns "" when there is none.
+
+    Raises RuntimeError on quota exhaustion or an authorisation failure, so the caller stops
+    and does not mistake "could not ask" for "no abstract".
+    """
+    base = "https://api.elsevier.com/content"
+    text = ""
+    if doi.startswith(ELSEVIER_PREFIXES):
+        body = _els_get(f"{base}/article/doi/{doi}", {"view": "META_ABS"}, key, http)
+        coredata = (body.get("full-text-retrieval-response") or {}).get("coredata") or {}
+        text = coredata.get("dc:description") or ""
+    if not isinstance(text, str) or not text.strip():
+        body = _els_get(f"{base}/abstract/doi/{doi}", {}, key, http)
+        coredata = (body.get("abstracts-retrieval-response") or {}).get("coredata") or {}
+        text = coredata.get("dc:description") or ""
+    return tidy(TRAILING_COPYRIGHT.sub("", text if isinstance(text, str) else ""))
+
+
 def run(zot: Zotero, args) -> int:
     print("Fetching items...")
     items = [
@@ -92,7 +137,13 @@ def run(zot: Zotero, args) -> int:
         for i in zot.items(top=True)
         if i["data"]["itemType"] not in SKIP_TYPES and "abstractNote" in zot_fields(i)
     ]
-    todo = [i for i in items if not (i["data"].get("abstractNote") or "").strip()]
+    recheck = getattr(args, "recheck_none", False)
+
+    def lacks(i) -> bool:
+        note = (i["data"].get("abstractNote") or "").strip()
+        return not note or (recheck and note == SENTINEL)
+
+    todo = [i for i in items if lacks(i)]
     with_doi = [i for i in todo if item_doi(i["data"])]
     print(
         f"  {len(items)} items; {len(todo)} lack an abstract; {len(with_doi)} of those have a DOI"
@@ -108,6 +159,7 @@ def run(zot: Zotero, args) -> int:
     found = {d: ("OpenAlex", t) for d, t in openalex_abstracts(dois, args.email).items()}
     print(f"  OpenAlex: {len(found)}")
 
+    searched_crossref = not args.no_crossref
     if not args.no_crossref:
         rest = [d for d in dois if d not in found]
         print(f"Trying CrossRef for the remaining {len(rest)}...")
@@ -118,6 +170,26 @@ def run(zot: Zotero, args) -> int:
                 found[d] = ("CrossRef", text)
             if n % 100 == 0:
                 print(f"  ...{n}/{len(rest)}")
+
+    key = getattr(args, "elsevier_key", None)
+    searched_elsevier = False
+    if key and not getattr(args, "no_elsevier", False):
+        rest = [d for d in dois if d not in found]
+        print(f"Trying Elsevier (ScienceDirect / Scopus) for the remaining {len(rest)}...")
+        http, got = requests.Session(), 0
+        try:
+            for n, d in enumerate(rest, 1):
+                if text := elsevier_abstract(d, key, http):
+                    found[d] = ("Elsevier", text)
+                    got += 1
+                if n % 100 == 0:
+                    print(f"  ...{n}/{len(rest)}")
+            searched_elsevier = True
+        except RuntimeError as e:
+            print(f"  stopped early: {e}")
+        print(f"  Elsevier: {got}")
+    elif not key:
+        print("No Elsevier key configured: skipping ScienceDirect and Scopus.")
 
     rows = []
     for i in with_doi:
@@ -137,18 +209,45 @@ def run(zot: Zotero, args) -> int:
                     "status": "ok" if plausible(i["data"].get("title", ""), text) else "check",
                 }
             )
+    # "No abstract" only when every source was really consulted; otherwise a missing key or a
+    # quota stop would permanently hide papers that simply were not looked up
+    none_rows = []
+    if getattr(args, "mark_none", False):
+        if searched_crossref and searched_elsevier:
+            for i in with_doi:
+                d = item_doi(i["data"])
+                if d not in found and (i["data"].get("abstractNote") or "").strip() != SENTINEL:
+                    none_rows.append(
+                        {
+                            "key": i["key"],
+                            "version": i["version"],
+                            "first_author": first_author(i["data"]),
+                            "year": year(i["data"]),
+                            "title": i["data"].get("title", ""),
+                            "doi": d,
+                            "source": "none found",
+                            "abstract": SENTINEL,
+                            "status": "none",
+                        }
+                    )
+        else:
+            print(
+                "  Not marking 'No abstract': needs OpenAlex, CrossRef and Elsevier all searched."
+            )
     held = [r for r in rows if r["status"] == "check"]
     rows = [r for r in rows if r["status"] == "ok"] + held
     print(f"\n  Abstracts found: {len(rows)} of {len(with_doi)}")
     print(f"  Held back (abstract shares no word with the title; see CSV): {len(held)}")
-    path = write_csv(output_path(args.out_dir, "abstracts", ".csv"), rows, FIELDS)
+    if none_rows:
+        print(f"  No source has an abstract for {len(none_rows)}: will be marked '{SENTINEL}'")
+    path = write_csv(output_path(args.out_dir, "abstracts", ".csv"), rows + none_rows, FIELDS)
     print(f"  Saved to {path}")
-    rows = [r for r in rows if r["status"] == "ok"]
+    rows = [r for r in rows if r["status"] == "ok"] + none_rows
     if not rows:
         return 0
 
     rule(f"PREVIEW — first 5 of {len(rows)}")
-    for r in rows[:5]:
+    for r in [r for r in rows if r["status"] == "ok"][:5]:
         print(f"  {r['first_author'] or '?'} {r['year']} [{r['source']}]  {r['title'][:70]}")
         print(f"    {r['abstract'][:200]}...")
     if args.dry_run:

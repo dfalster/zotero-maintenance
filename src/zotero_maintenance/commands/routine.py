@@ -38,7 +38,19 @@ def steps(args, bibs, email):
     yield "backup", backup, Namespace(**common)
     yield "fill-dates", fill_dates, Namespace(**common, limit=None, doi_only=False)
     yield "fill-metadata", fill_metadata, Namespace(**common, limit=None)
-    yield "fill-abstracts", fill_abstracts, Namespace(**common, limit=None, no_crossref=False)
+    yield (
+        "fill-abstracts",
+        fill_abstracts,
+        Namespace(
+            **common,
+            limit=None,
+            no_crossref=False,
+            no_elsevier=False,
+            mark_none=True,
+            recheck_none=False,
+            elsevier_key=args.elsevier_key,
+        ),
+    )
     # report only: never writes, whatever --dry-run says
     yield (
         "find-dois (report)",

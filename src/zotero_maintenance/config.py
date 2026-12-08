@@ -8,6 +8,8 @@ Nothing secret lives in this repository. Values are read, in order of precedence
 
 ``user_id`` is optional: when it is missing it is looked up from the API key.
 ``email`` is optional and only used to join CrossRef's polite pool.
+``elsevier_api_key`` (or ``ELSEVIER_API_KEY``) lets ``fill-abstracts`` ask ScienceDirect and
+Scopus; entitlement comes from the institution's network, so run on campus or VPN.
 ``bibs`` is an optional list of local ``.bib`` files whose citation keys are kept in sync with
 Zotero (``ZOTERO_BIBS`` holds a colon-separated list).
 """
@@ -34,6 +36,7 @@ class Config:
     user_id: int | None = None
     email: str | None = None
     bibs: tuple[Path, ...] = ()
+    elsevier_api_key: str | None = None
 
     def __repr__(self) -> str:  # never print the key
         return f"Config(api_key='***', user_id={self.user_id!r}, email={self.email!r})"
@@ -73,6 +76,9 @@ def load_config() -> Config:
     env_bibs = [b for b in os.environ.get("ZOTERO_BIBS", "").split(":") if b]
     bibs = env_bibs or list(file_values.get("bibs", []))
     return Config(
+        elsevier_api_key=(
+            os.environ.get("ELSEVIER_API_KEY") or file_values.get("elsevier_api_key") or None
+        ),
         bibs=tuple(Path(b).expanduser() for b in bibs),
         api_key=str(api_key).strip(),
         user_id=int(user_id) if user_id else None,
