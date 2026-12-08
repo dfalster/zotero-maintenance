@@ -135,3 +135,16 @@ def test_bibtex_reader_and_key_pinning(tmp_path):
     assert crossref_date({"published": {"date-parts": [[2018, 11, 2]]}}) == "2018-11-02"
     assert crossref_date({"issued": {"date-parts": [[2018]]}}) == "2018"
     assert crossref_date({"issued": {"date-parts": [[None]]}}) == ""
+
+
+def test_abstract_rebuilding_and_plausibility():
+    from zotero_maintenance.commands.fill_abstracts import plausible, rebuild, tidy
+
+    inverted = {"Tree": [1], "growth": [2], "We": [0], "measured": [3]}
+    assert rebuild(inverted) == "We Tree growth measured"
+    assert rebuild(None) == "" and rebuild({}) == ""
+    assert (
+        tidy("<jats:p>Abstract:  Tree growth &amp; carbon</jats:p>") == "Tree growth &amp; carbon"
+    )
+    assert plausible("Tree growth in temperate forests", "We measured tree growth")
+    assert not plausible("Tree growth", "Quantum chromodynamics of partons")
