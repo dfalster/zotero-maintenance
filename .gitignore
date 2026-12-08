@@ -1,0 +1,30 @@
+# Credentials — never commit. Keep them in ~/.config/zotero-maintenance/config.toml
+# or in ZOTERO_* environment variables instead (see README).
+config.toml
+zotero_config.py
+.env
+.env.*
+*.key
+secrets*
+
+# Outputs: reports and CSVs written by the commands
+output/
+*.csv
+!examples/**/*.csv
+*_report.txt
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Editors and OS
+.DS_Store
+*.code-workspace
+.vscode/
+.idea/

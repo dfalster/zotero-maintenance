@@ -1,0 +1,25 @@
+label,doi,author,title
+Bafumi & Gelman 2006,10.2139/ssrn.1010095,Bafumi,Fitting multilevel models when predictors and group effects correlate
+Bates et al. 2015 (lme4),,Bates,Fitting linear mixed-effects models using lme4
+Bolker et al. 2009,,Bolker,Generalized linear mixed models: a practical guide for ecology and evolution
+Camac et al. 2018,10.1073/pnas.1721040115,Camac,Partitioning mortality into growth-dependent and growth-independent hazards
+Carroll et al. 2006,,Carroll,Measurement error in nonlinear models
+Conover & Schultz 1995,10.1016/S0169-5347(00)89062-8,Conover,Phenotypic similarity and the evolutionary significance of countergradient variation
+Enders & Tofighi 2007,10.1037/1082-989X.12.2.121,Enders,Centering predictor variables in cross-sectional multilevel models
+Fischer et al. 2026,10.1111/nph.70860,Fischer,Beyond species means — the intraspecific contribution to global wood density variation
+Gelman & Hill 2007,10.1017/CBO9780511790942,Gelman,Data analysis using regression and multilevel/hierarchical models
+Barr et al. 2013,10.1016/j.jml.2012.11.001,Barr,Random effects structure for confirmatory hypothesis testing
+Bates et al. 2015 (parsimonious),,Bates,Parsimonious mixed models
+Harrison et al. 2018,,Harrison,A brief introduction to mixed effects models and their potential and pitfalls in ecology and evolution
+Isasa et al. 2023,10.1111/nph.18731,Isasa,Addressing controversies in the xylem embolism resistance–vessel diameter relationship
+Migliavacca et al. 2021,10.1038/s41586-021-03939-9,Migliavacca,The three major axes of terrestrial ecosystem function
+Mundlak 1978,,Mundlak,On the pooling of time series and cross section data
+Nakagawa & Schielzeth 2013,,Nakagawa,A general and simple method for obtaining R2 from generalized linear mixed-effects models
+Neuhaus & Kalbfleisch 1998,,Neuhaus,Between- and within-cluster covariate effects in the analysis of clustered data
+Raudenbush & Bryk 2002,,Raudenbush,Hierarchical linear models: applications and data analysis methods
+Schielzeth 2010,,Schielzeth,Simple means to improve the interpretability of regression coefficients
+Schielzeth & Nakagawa 2013,,Schielzeth,Nested by design: model fitting and interpretation in a mixed model era
+van de Pol & Wright 2009,,van de Pol,A simple method for distinguishing within- versus between-subject effects using mixed models
+Violle et al. 2014,10.1073/pnas.1415442111,Violle,The emergence and promise of functional biogeography
+White & Vesk 2019,10.1071/BT18171,White,Fire and legacy effects of logging on understorey assemblages in wet-sclerophyll forests
+Zuur et al. 2009,,Zuur,Mixed effects models and extensions in ecology with R

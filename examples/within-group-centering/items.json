@@ -1,0 +1,325 @@
+[
+  {
+    "itemType": "journalArticle",
+    "title": "Random effects structure for confirmatory hypothesis testing: keep it maximal",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Barr",
+        "firstName": "Dale J."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Levy",
+        "firstName": "Roger"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Scheepers",
+        "firstName": "Christoph"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Tily",
+        "firstName": "Harry J."
+      }
+    ],
+    "date": "2013",
+    "publicationTitle": "Journal of Memory and Language",
+    "volume": "68",
+    "pages": "255–278",
+    "DOI": "10.1016/j.jml.2012.11.001"
+  },
+  {
+    "itemType": "preprint",
+    "title": "Parsimonious mixed models",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Bates",
+        "firstName": "Douglas"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Kliegl",
+        "firstName": "Reinhold"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Vasishth",
+        "firstName": "Shravan"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Baayen",
+        "firstName": "Harald"
+      }
+    ],
+    "date": "2015",
+    "repository": "arXiv",
+    "archiveID": "arXiv:1506.04967",
+    "url": "https://arxiv.org/abs/1506.04967"
+  },
+  {
+    "itemType": "book",
+    "title": "Measurement error in nonlinear models: a modern perspective",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Carroll",
+        "firstName": "Raymond J."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Ruppert",
+        "firstName": "David"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Stefanski",
+        "firstName": "Leonard A."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Crainiceanu",
+        "firstName": "Ciprian M."
+      }
+    ],
+    "date": "2006",
+    "edition": "2nd",
+    "publisher": "Chapman & Hall/CRC",
+    "place": "Boca Raton"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "Phenotypic similarity and the evolutionary significance of countergradient variation",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Conover",
+        "firstName": "David O."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Schultz",
+        "firstName": "Eric T."
+      }
+    ],
+    "date": "1995",
+    "publicationTitle": "Trends in Ecology & Evolution",
+    "volume": "10",
+    "pages": "248–252",
+    "DOI": "10.1016/S0169-5347(00)89062-8"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "Centering predictor variables in cross-sectional multilevel models: a new look at an old issue",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Enders",
+        "firstName": "Craig K."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Tofighi",
+        "firstName": "Davood"
+      }
+    ],
+    "date": "2007",
+    "publicationTitle": "Psychological Methods",
+    "volume": "12",
+    "pages": "121–138",
+    "DOI": "10.1037/1082-989X.12.2.121"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "Beyond species means — the intraspecific contribution to global wood density variation",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Fischer",
+        "firstName": "Fabian J."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Chave",
+        "firstName": "Jérôme"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Zanne",
+        "firstName": "Amy"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Jucker",
+        "firstName": "Tommaso"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Fajardo",
+        "firstName": "Alex"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Fayolle",
+        "firstName": "Adeline"
+      }
+    ],
+    "date": "2026",
+    "publicationTitle": "New Phytologist",
+    "volume": "249",
+    "pages": "2630–2651",
+    "DOI": "10.1111/nph.70860"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "On the pooling of time series and cross section data",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Mundlak",
+        "firstName": "Yair"
+      }
+    ],
+    "date": "1978",
+    "publicationTitle": "Econometrica",
+    "volume": "46",
+    "pages": "69–85",
+    "DOI": "10.2307/1913646"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "Between- and within-cluster covariate effects in the analysis of clustered data",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Neuhaus",
+        "firstName": "John M."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Kalbfleisch",
+        "firstName": "John D."
+      }
+    ],
+    "date": "1998",
+    "publicationTitle": "Biometrics",
+    "volume": "54",
+    "pages": "638–645"
+  },
+  {
+    "itemType": "book",
+    "title": "Hierarchical linear models: applications and data analysis methods",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Raudenbush",
+        "firstName": "Stephen W."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Bryk",
+        "firstName": "Anthony S."
+      }
+    ],
+    "date": "2002",
+    "edition": "2nd",
+    "publisher": "Sage Publications",
+    "place": "Thousand Oaks, CA"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "Simple means to improve the interpretability of regression coefficients",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Schielzeth",
+        "firstName": "Holger"
+      }
+    ],
+    "date": "2010",
+    "publicationTitle": "Methods in Ecology and Evolution",
+    "volume": "1",
+    "pages": "103–113",
+    "DOI": "10.1111/j.2041-210X.2010.00012.x"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "Nested by design: model fitting and interpretation in a mixed model era",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Schielzeth",
+        "firstName": "Holger"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Nakagawa",
+        "firstName": "Shinichi"
+      }
+    ],
+    "date": "2013",
+    "publicationTitle": "Methods in Ecology and Evolution",
+    "volume": "4",
+    "pages": "14–24",
+    "DOI": "10.1111/j.2041-210x.2012.00251.x"
+  },
+  {
+    "itemType": "journalArticle",
+    "title": "A simple method for distinguishing within- versus between-subject effects using mixed models",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "van de Pol",
+        "firstName": "Martijn"
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Wright",
+        "firstName": "Jonathan"
+      }
+    ],
+    "date": "2009",
+    "publicationTitle": "Animal Behaviour",
+    "volume": "77",
+    "pages": "753–758",
+    "DOI": "10.1016/j.anbehav.2008.11.006"
+  },
+  {
+    "itemType": "book",
+    "title": "Mixed effects models and extensions in ecology with R",
+    "creators": [
+      {
+        "creatorType": "author",
+        "lastName": "Zuur",
+        "firstName": "Alain F."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Ieno",
+        "firstName": "Elena N."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Walker",
+        "firstName": "Neil J."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Saveliev",
+        "firstName": "Anatoly A."
+      },
+      {
+        "creatorType": "author",
+        "lastName": "Smith",
+        "firstName": "Graham M."
+      }
+    ],
+    "date": "2009",
+    "publisher": "Springer",
+    "place": "New York",
+    "DOI": "10.1007/978-0-387-87458-6"
+  }
+]
