@@ -47,6 +47,7 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `sync-citekeys` | Checks that the keys in your local `.bib` files match the keys pinned in Zotero, and lists the renames needed | no |
 | `routine` | Runs a backup, then only the steps that add data, then reports; this is what the schedule runs | adds data |
 | `schedule` | Installs, removes or checks a weekly macOS job that runs `routine` | a launchd job |
+| `attach-pdfs` | Matches a folder of PDFs to existing items by DOI, ISBN or title, and makes a script that attaches them | no (writes a script) |
 | `backup` | Saves a JSON export of the whole library, metadata only | no |
 | `fix-title-case` | Converts ALL-CAPS titles to sentence case, keeping known acronyms | title field only |
 | `fill-dates` | Fills empty publication dates from CrossRef, by DOI or by a confident title match | date field only |

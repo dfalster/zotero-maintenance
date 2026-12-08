@@ -19,6 +19,7 @@ COMMANDS = {
     "sync-citekeys": "Check that keys in local .bib files match the keys pinned in Zotero",
     "routine": "Backup, then the steps that only add data, then reports (what the schedule runs)",
     "schedule": "Install, remove or check a weekly macOS job that runs the routine",
+    "attach-pdfs": "Match a folder of PDFs to existing items and make a script that attaches them",
     "fix-title-case": "Convert ALL-CAPS titles to sentence case",
     "fill-dates": "Fill empty publication dates from CrossRef (by DOI, else a confident title match)",
     "fill-abstracts": "Fill empty abstracts from OpenAlex (then CrossRef), by DOI",
@@ -76,6 +77,10 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("action", choices=["install", "remove", "status"])
     sc.add_argument("--weekday", type=int, default=0, help="0 = Sunday (default) ... 6 = Saturday")
     sc.add_argument("--hour", type=int, default=7, help="hour of the day, 0-23 (default 7)")
+    cmd["attach-pdfs"].add_argument("folder", type=Path, help="folder of PDFs")
+    cmd["attach-pdfs"].add_argument(
+        "--force", action="store_true", help="also attach to items that already have a PDF"
+    )
     cmd["fix-title-case"].add_argument("--only-key", help="fix just this Zotero item key")
     cmd["fill-dates"].add_argument(
         "--doi-only", action="store_true", help="do not search by title when there is no DOI"
