@@ -180,4 +180,4 @@ def run(zot: Zotero, args) -> int:
             redone = len(zot.write_items(again).successful)
     failed = len(res.failed) - redone
     print(f"\nUpdated: {len(res.successful) + redone}  Failed or skipped: {failed}")
-    return 0
+    return 1 if failed else 0
