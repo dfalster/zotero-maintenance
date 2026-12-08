@@ -39,12 +39,10 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 | `audit` | Collection tree with item counts, empty collections, unfiled items, and the most common combinations of collections that share items | no |
 | `find-dois` | Searches CrossRef for items with no DOI and adds the confident matches | DOI field |
 | `fill-metadata` | Fills missing volume, issue and pages from CrossRef for items that have a DOI | those fields only |
-| `tag-internal-pdfs` | Tags PDFs still held in Zotero's own storage so ZotMoov can move them | adds a tag |
 | `snapshots` | Lists web-page snapshots and can delete them, either all or only those whose parent also has a PDF | deletes attachments |
 | `delete-tags` | Deletes the tags you name (`--tag`), tags matching a glob (`--pattern`), or every tag (`--all`) | removes tags |
 | `check-refs` | Checks a CSV of references against the library and can file the matches in a collection | collections |
 | `add-items` | Creates items from a JSON file of Zotero records, skipping any already in the library | new items |
-| `clean-storage` | Removes local `storage/` folders that hold only a full-text cache after ZotMoov has moved their PDFs | local files |
 
 ### Finding DOIs
 
@@ -53,18 +51,6 @@ Reports and CSVs go to `./output/` with a timestamp in the file name, or whereve
 ```bash
 uv run zotmaint find-dois --limit 50 --dry-run   # try it on a few items first
 uv run zotmaint find-dois
-```
-
-### Moving PDFs out of Zotero storage
-
-The three commands below go together. Tag the PDFs, move them with ZotMoov filtered on that tag, and then remove the tag and the folders left behind.
-
-```bash
-uv run zotmaint tag-internal-pdfs            # adds the tag "to-move"
-# … move the files in ZotMoov …
-uv run zotmaint delete-tags --tag to-move
-uv run zotmaint clean-storage --dry-run      # close Zotero first
-uv run zotmaint clean-storage
 ```
 
 ### Checking a reference list

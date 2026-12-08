@@ -15,12 +15,10 @@ COMMANDS = {
     "audit": "Read-only report: collection tree, empty collections, items in several collections",
     "find-dois": "Find missing DOIs on CrossRef and add confident matches",
     "fill-metadata": "Fill missing volume/issue/pages from CrossRef, by DOI",
-    "tag-internal-pdfs": "Tag PDFs in Zotero's internal storage (for moving with ZotMoov)",
     "snapshots": "List web-page snapshots and optionally delete them",
     "delete-tags": "Delete named tags, tags matching a pattern, or all tags",
     "check-refs": "Check a CSV of references against the library; optionally file them in a collection",
     "add-items": "Create items from a JSON file, skipping any already in the library",
-    "clean-storage": "Remove local storage folders that hold only a full-text cache",
 }
 
 
@@ -67,10 +65,6 @@ def build_parser() -> argparse.ArgumentParser:
             "--which", choices=["1", "2", "3"], help="answer the menu non-interactively"
         )
 
-    cmd["tag-internal-pdfs"].add_argument(
-        "--tag", default="to-move", help="tag to add (default: to-move)"
-    )
-
     dt = cmd["delete-tags"]
     dt.add_argument("--tag", action="append", help="tag to delete (repeatable)")
     dt.add_argument("--pattern", action="append", help="glob, e.g. 'ch_*' (repeatable)")
@@ -91,22 +85,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-duplicates", action="store_true", help="skip the already-in-library check"
     )
 
-    cmd["clean-storage"].add_argument(
-        "--data-dir",
-        type=Path,
-        default=Path("~/Zotero"),
-        help="Zotero data directory (default: ~/Zotero)",
-    )
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.command == "clean-storage":
-        from .commands import clean_storage
-
-        return clean_storage.run(None, args)
-
     try:
         config = load_config()
     except ConfigError as e:

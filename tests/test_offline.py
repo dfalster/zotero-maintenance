@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from zotero_maintenance import cli
-from zotero_maintenance.commands import audit, clean_storage, find_dois
+from zotero_maintenance.commands import audit, find_dois
 from zotero_maintenance.config import ConfigError, load_config
 from zotero_maintenance.crossref import clean, summarise
 from zotero_maintenance.refs import read_refs
@@ -67,15 +67,6 @@ def test_audit_tree_marks_only_leaf_collections_empty():
     by_key, children, roots = audit.build_tree(cols)
     lines = audit.tree_lines(by_key, children, roots, {"A": 0, "B": 0})
     assert lines == ["parent  [0 items]", "  └─ child  [0 items]  *** EMPTY ***"]
-
-
-def test_clean_storage_finds_cache_only_folders(tmp_path):
-    s = tmp_path / "storage"
-    (s / "AAAA1111").mkdir(parents=True)
-    (s / "AAAA1111" / ".zotero-ft-cache").write_text("x")
-    (s / "BBBB2222").mkdir()
-    (s / "BBBB2222" / "paper.pdf").write_text("x")
-    assert [d.name for d in clean_storage.leftover_dirs(s)] == ["AAAA1111"]
 
 
 def test_examples_parse():
